@@ -2,6 +2,7 @@ const { Client, GatewayIntentBits, Collection } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 const { token } = require('./config.json');
+const nfsSync = require('./utils/nfsSync');
 require('dotenv').config();
 
 // Create Discord client
@@ -66,6 +67,13 @@ process.on('SIGTERM', () => {
   client.destroy();
   process.exit(0);
 });
+
+// Log NFS sync status
+if (nfsSync.isEnabled()) {
+  console.log(`[NFS Sync] Enabled. NFS path: ${process.env.NFS_PATH}`);
+} else {
+  console.log('[NFS Sync] Disabled. Set NFS_PATH to enable.');
+}
 
 // Login to Discord
 client.login(token);
