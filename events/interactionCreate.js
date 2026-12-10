@@ -1,4 +1,5 @@
 const { Events, MessageFlags } = require("discord.js");
+const { isPanelInteraction, routePanelInteraction } = require("../panels/router.js");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -19,6 +20,22 @@ module.exports = {
           `Error in autocomplete for ${interaction.commandName}:`,
           error
         );
+      }
+      return;
+    }
+
+    // Handle panel buttons, select menus and modals (/manage, /lankadmin)
+    if (isPanelInteraction(interaction)) {
+      try {
+        await routePanelInteraction(interaction);
+      } catch (error) {
+        console.error(`Error handling panel interaction ${interaction.customId}:`, error);
+        const reply = { content: "There was an error while updating this panel!", flags: MessageFlags.Ephemeral };
+        if (interaction.replied || interaction.deferred) {
+          await interaction.followUp(reply).catch(() => {});
+        } else {
+          await interaction.reply(reply).catch(() => {});
+        }
       }
       return;
     }

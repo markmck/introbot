@@ -1,6 +1,7 @@
 // data/leave.js
 const fs = require("fs").promises;
 const path = require("path");
+const nfsSync = require("../utils/nfsSync");
 
 const DATA_FILE = path.join(__dirname, "..", "data", "leave.json");
 
@@ -27,6 +28,7 @@ async function load() {
 async function save() {
   await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
   await fs.writeFile(DATA_FILE, JSON.stringify(leave, null, 2));
+  await nfsSync.syncDataFile("leave.json");
 }
 
 module.exports = {
